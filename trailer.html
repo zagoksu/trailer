@@ -1,1 +1,57 @@
 
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>NovaStream trailer</title>
+<style>
+html,body,#player,iframe {
+  margin:0;
+  width:100%;
+  height:100%;
+  border:0;
+  background:#000;
+  overflow:hidden;
+}
+</style>
+</head>
+<body>
+<div id="player"></div>
+<script>
+var q=location.search;
+var v=(/[?&]v=([A-Za-z0-9_-]{11})(&|$)/.exec(q)||[])[1];
+
+function signal(s){
+  parent.postMessage('novastream-'+s,'*');
+}
+
+function onYouTubeIframeAPIReady(){
+  if(!v){signal('error');return;}
+  new YT.Player('player',{
+    videoId:v,
+    playerVars:{
+      autoplay:1,
+      controls:0,
+      rel:0,
+      playsinline:1,
+      origin:location.origin
+    },
+    events:{
+      onReady:function(e){
+        if(!/[?&]mute=0/.test(q))e.target.mute();
+        e.target.playVideo();
+      },
+      onStateChange:function(e){
+        if(e.data===1)signal('playing');
+        if(e.data===0)signal('error');
+      },
+      onError:function(){signal('error');}
+    }
+  });
+}
+</script>
+<script src="https://www.youtube.com/iframe_api"></script>
+</body>
+</html>
+
